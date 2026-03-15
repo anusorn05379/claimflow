@@ -1,0 +1,26 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model NotificationLog {
+  id           String   @id @default(uuid())
+  eventType    String   @db.VarChar(100)
+  title        String   @db.VarChar(200)
+  message      String   @db.VarChar(Max)
+  claimId      String?  @db.VarChar(100)
+  claimNumber  String?  @db.VarChar(100)
+  status       String?  @db.VarChar(50)
+  isRead       Boolean  @default(false)
+  sentAt       DateTime @default(now())
+
+  @@index([eventType])
+  @@index([claimId])
+  @@index([claimNumber])
+  @@index([isRead])
+  @@map("notification_logs")
+}

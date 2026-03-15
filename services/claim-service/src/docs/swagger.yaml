@@ -1,0 +1,141 @@
+openapi: 3.0.0
+info:
+  title: Claim Service API
+  version: 1.0.0
+  description: API documentation for ClaimFlow claim-service
+
+servers:
+  - url: http://localhost:3001
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: Service is healthy
+
+  /api/claims:
+    post:
+      summary: Create a new claim
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - policyNumber
+                - customerName
+                - incidentDate
+                - claimAmount
+                - reason
+              properties:
+                policyNumber:
+                  type: string
+                  example: POL12345
+                customerName:
+                  type: string
+                  example: John Doe
+                incidentDate:
+                  type: string
+                  format: date
+                  example: 2026-03-10
+                claimAmount:
+                  type: number
+                  example: 5000
+                reason:
+                  type: string
+                  example: Car accident
+      responses:
+        "201":
+          description: Claim created successfully
+        "400":
+          description: Validation failed
+        "500":
+          description: Failed to create claim
+
+    get:
+      summary: Get all claims
+      parameters:
+        - in: query
+          name: page
+          schema:
+            type: integer
+            default: 1
+        - in: query
+          name: pageSize
+          schema:
+            type: integer
+            default: 10
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, PAID]
+        - in: query
+          name: policyNumber
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of claims with pagination
+        "400":
+          description: Invalid query params
+        "500":
+          description: Failed to fetch claims
+
+  /api/claims/{id}:
+    get:
+      summary: Get claim by id
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 8f8e7f74-0f2d-4f79-93c0-3ff0f91bb123
+      responses:
+        "200":
+          description: Claim found
+        "400":
+          description: Invalid claim id
+        "404":
+          description: Claim not found
+        "500":
+          description: Failed to fetch claim
+
+  /api/claims/{id}/status:
+    patch:
+      summary: Update claim status
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: string
+            format: uuid
+          example: 8f8e7f74-0f2d-4f79-93c0-3ff0f91bb123
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required:
+                - status
+              properties:
+                status:
+                  type: string
+                  enum: [SUBMITTED, UNDER_REVIEW, APPROVED, REJECTED, PAID]
+                  example: APPROVED
+      responses:
+        "200":
+          description: Claim status updated successfully
+        "400":
+          description: Invalid request
+        "404":
+          description: Claim not found
+        "500":
+          description: Failed to update claim status

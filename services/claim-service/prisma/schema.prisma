@@ -1,0 +1,25 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlserver"
+  url      = env("DATABASE_URL")
+}
+
+model Claim {
+  id           String   @id @default(uuid())
+  claimNumber  String   @unique
+  policyNumber String
+  customerName String
+  incidentDate DateTime
+  claimAmount  Decimal  @db.Decimal(18, 2)
+  reason       String
+  status       String   @default("SUBMITTED") @db.VarChar(30)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status])
+  @@index([policyNumber])
+  @@map("claims")
+}

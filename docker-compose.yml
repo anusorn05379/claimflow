@@ -1,0 +1,85 @@
+version: "3.9"
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/azure-sql-edge:latest
+    container_name: claimflow-sqlserver
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "YourStrong!Passw0rd"
+      MSSQL_PID: "Developer"
+    ports:
+      - "1433:1433"
+    volumes:
+      - sqlserver_data:/var/opt/mssql
+    restart: unless-stopped
+
+  rabbitmq:
+    image: rabbitmq:3-management-alpine
+    container_name: claimflow-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    restart: unless-stopped
+
+  claim-service:
+    build:
+      context: ./services/claim-service
+      dockerfile: Dockerfile
+    container_name: claimflow-claim-service
+    env_file:
+      - ./services/claim-service/.env.docker
+    ports:
+      - "3001:3001"
+    depends_on:
+      - sqlserver
+      - rabbitmq
+    restart: unless-stopped
+
+  audit-service:
+    build:
+      context: ./services/audit-service
+      dockerfile: Dockerfile
+    container_name: claimflow-audit-service
+    env_file:
+      - ./services/audit-service/.env.docker
+    ports:
+      - "3002:3002"
+    depends_on:
+      - sqlserver
+      - rabbitmq
+    restart: unless-stopped
+
+  notification-service:
+    build:
+      context: ./services/notification-service
+      dockerfile: Dockerfile
+    container_name: claimflow-notification-service
+    env_file:
+      - ./services/notification-service/.env.docker
+    ports:
+      - "3003:3003"
+    depends_on:
+      - sqlserver
+      - rabbitmq
+    restart: unless-stopped
+
+  workflow-service:
+    build:
+      context: ./services/workflow-service
+      dockerfile: Dockerfile
+    container_name: claimflow-workflow-service
+    env_file:
+      - ./services/workflow-service/.env.docker
+    ports:
+      - "3004:3004"
+    depends_on:
+      - rabbitmq
+      - claim-service
+    restart: unless-stopped
+
+volumes:
+  sqlserver_data:
+  rabbitmq_data:
